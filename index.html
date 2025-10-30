@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Darpan Wears - Online Fashion Shop</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom font and scrollbar hiding for the carousel effect */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f4f4;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .text-red-discount { color: #cc0c39; }
+        
+        /* Modal Backdrops */
+        #product-detail-modal { background-color: rgba(0, 0, 0, 0.75); z-index: 50; }
+        #order-form-modal { background-color: rgba(0, 0, 0, 0.85); z-index: 60; } 
+
+        .hidden-view { display: none; }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <!-- Main Container: Simulates the mobile screen size, centered on desktop -->
+    <div class="max-w-md mx-auto min-h-screen bg-white shadow-xl relative flex flex-col" id="main-app-container">
+        
+        <!-- View Container: Holds all content and manages scrolling -->
+        <div id="view-container" class="flex-grow overflow-y-auto">
+            
+            <!-- 1. Storefront View (Default) -->
+            <div id="store-view" class="h-full">
+                <!-- APP TOP BAR -->
+                <div class="flex items-center justify-between p-3 border-b border-gray-100 bg-white sticky top-0 z-10 shadow-sm">
+                    <div class="flex items-center space-x-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-700 cursor-pointer" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                        <span class="text-xl font-bold text-gray-800">Darpan Wears</span>
+                    </div>
+                    <div class="flex space-x-4 text-gray-600">
+                         <!-- Admin Login Button -->
+                        <button onclick="window.showAdminLogin()" class="p-1 rounded-full text-gray-400 hover:text-red-discount transition duration-150" title="Admin Login">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+                            </svg>
+                        </button>
+                        <!-- Instagram Link -->
+                        <a href="https://www.instagram.com/darpan_wears?igsh=YmVsczhjejlobXJu" target="_blank" aria-label="Instagram Page">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 hover:text-pink-600 transition duration-150" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none">
+                                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                            </svg>
+                        </a>
+                        <!-- YouTube Link -->
+                        <a href="https://youtube.com/@darpanwears?si=06I6hVSss03lwOIJ" target="_blank" aria-label="YouTube Channel">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-red-600 hover:text-red-700 transition duration-150" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M18.94 11.11A4.9 4.9 0 0 0 18 8.87a5.55 5.55 0 0 0-3.32-2.58C13.2 6.13 12 6 12 6s-1.2 0-2.68.29a5.55 5.55 0 0 0-3.32 2.58 4.9 4.9 0 0 0-.94 2.24 6.78 6.78 0 0 0-.06 1.77 6.78 6.78 0 0 0 .06 1.77 4.9 4.9 0 0 0 .94 2.24 5.55 5.55 0 0 0 3.32 2.58C10.8 18 12 18 12 18s1.2 0 2.68-.29a5.55 5.55 0 0 0 3.32-2.58 4.9 4.9 0 0 0 .94-2.24 6.78 6.78 0 0 0 .06-1.77 6.78 6.78 0 0 0-.06-1.77zM10.5 14.5l4-2.5-4-2.5v5z"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- SEARCH BAR, LOCATION BAR, CATEGORY CAROUSEL -->
+                <div class="p-3">
+                    <div class="flex items-center bg-gray-100 rounded-full px-4 py-2 border border-gray-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <input type="text" id="search-input" placeholder="Keyword ya Product ID se search karein" class="flex-grow bg-transparent text-sm focus:outline-none" oninput="window.filterProducts()">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500 ml-2 cursor-pointer" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7v1m0 0v1m0-2v-1m-7-7a7 7 0 017-7m0 7v-1m0 1a7 7 0 01-7 7m7-7a7 7 0 017-7m-7 7v1m0-1a7 7 0 017-7" />
+                            </svg>
+                    </div>
+                </div>
+
+                <div class="flex items-center p-3 text-sm font-semibold bg-blue-50 text-blue-800">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" />
+                    </svg>
+                    <span>Delivering to Ambala - 133004</span>
+                    <span class="ml-1 font-bold">></span>
+                </div>
+
+                <div class="py-4 border-b border-gray-100 overflow-x-scroll no-scrollbar">
+                    <div class="flex space-x-6 px-3 justify-start" id="category-carousel">
+                        <!-- Categories -->
+                        <div class="flex flex-col items-center text-xs w-16 flex-shrink-0 cursor-pointer" onclick="window.filterProducts('Shirt')">
+                            <div class="w-14 h-14 rounded-full bg-blue-100 flex items-center justify-center border border-blue-200 shadow-sm">
+                                <img src="https://placehold.co/40x40/ADD8E6/000000?text=SHT" onerror="this.onerror=null;this.src='https://placehold.co/40x40/ADD8E6/000000?text=SHT'" class="rounded-full" alt="Shirt">
+                            </div>
+                            <span class="mt-1 text-center font-semibold text-gray-700">Shirt</span>
+                        </div>
+                        <div class="flex flex-col items-center text-xs w-16 flex-shrink-0 cursor-pointer" onclick="window.filterProducts('T-Shirt')">
+                            <div class="w-14 h-14 rounded-full bg-yellow-100 flex items-center justify-center border border-yellow-200 shadow-sm">
+                                <img src="https://placehold.co/40x40/FFC0CB/000000?text=T-SH" onerror="this.onerror=null;this.src='https://placehold.co/40x40/FFC0CB/000000?text=T-SH'" class="rounded-full" alt="T-Shirt">
+                            </div>
+                            <span class="mt-1 text-center font-semibold text-gray-700">T-Shirt</span>
+                        </div>
+                        <div class="flex flex-col items-center text-xs w-16 flex-shrink-0 cursor-pointer" onclick="window.filterProducts('Lower')">
+                            <div class="w-14 h-14 rounded-full bg-red-100 flex items-center justify-center border border-red-200 shadow-sm">
+                                <img src="https://placehold.co/40x40/FFA07A/000000?text=LWR" onerror="this.onerror=null;this.src='https://placehold.co/40x40/FFA07A/000000?text=LWR'" class="rounded-full" alt="Lower">
+                            </div>
+                            <span class="mt-1 text-center font-semibold text-gray-700">Lower</span>
+                        </div>
+                        <div class="flex flex-col items-center text-xs w-16 flex-shrink-0 cursor-pointer" onclick="window.filterProducts('Jeans')">
+                            <div class="w-14 h-14 rounded-full bg-indigo-100 flex items-center justify-center border border-indigo-200 shadow-sm">
+                                <img src="https://placehold.co/40x40/4682B4/FFFFFF?text=JNS" onerror="this.onerror=null;this.src='https://placehold.co/40x40/4682B4/FFFFFF?text=JNS'" class="rounded-full" alt="Jeans">
+                            </div>
+                            <span class="mt-1 text-center font-semibold text-gray-700">Jeans</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PRODUCT GRID (Rendered by JS) -->
+                <main class="grid grid-cols-2 gap-2 p-2 min-h-[300px]" id="product-grid">
+                    <div class="col-span-2 text-center text-gray-500 pt-8 pb-4">
+                        <p>Products Load Ho Rahe Hain...</p>
+                    </div>
+                </main>
+            </div>
+            
+            <!-- 2. Admin Login View (Hidden by default) -->
+            <div id="admin-login-view" class="hidden-view p-6 h-full overflow-y-auto flex flex-col justify-center items-center bg-white">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">Admin Login</h2>
+                <div class="w-full max-w-xs space-y-4">
+                    <input type="password" id="admin-password" placeholder="Password Dalein" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-red-discount focus:border-red-discount">
+                    <p id="login-message" class="text-sm text-red-600 h-5"></p>
+                    <button onclick="window.adminLogin()" class="w-full bg-red-discount text-white py-3 rounded-lg text-lg font-semibold shadow-md hover:bg-red-700 transition duration-150">
+                        Login Karein
+                    </button>
+                    <button onclick="window.showStore()" class="w-full text-gray-600 py-2 hover:text-red-discount transition duration-150 text-sm">
+                        Store Par Wapas Jayein
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. Admin Panel View (Hidden by default) -->
+            <div id="admin-panel-view" class="hidden-view h-full overflow-y-auto">
+                <div class="bg-red-discount p-4 flex justify-between items-center shadow-lg sticky top-0 z-10">
+                    <h2 class="text-xl font-bold text-white">Product Admin Panel</h2>
+                    <button onclick="window.adminLogout()" class="text-sm text-white bg-red-700 px-3 py-1 rounded-full hover:bg-red-800 transition duration-150">Logout</button>
+                </div>
+                
+                <div class="p-4">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">Naya Product Jodein</h3>
+                    
+                    <form id="add-product-form" class="space-y-4 bg-white p-4 rounded-xl shadow-lg mb-6">
+                        <!-- Product Details Form -->
+                        <div><label for="p-name" class="block text-sm font-medium text-gray-700">Product Ka Naam</label><input type="text" id="p-name" required class="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-red-discount focus:border-red-discount"></div>
+                        <div><label for="p-desc" class="block text-sm font-medium text-gray-700">Description</label><textarea id="p-desc" required class="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-red-discount focus:border-red-discount rows-3"></textarea></div>
+                        <div><label for="p-category" class="block text-sm font-medium text-gray-700">Category</label><select id="p-category" required class="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-red-discount focus:border-red-discount"><option value="" disabled selected>Category Chunein</option><option value="T-Shirt">T-Shirt</option><option value="Jeans">Jeans</option><option value="Shirt">Shirt</option><option value="Lower">Lower</option></select></div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div><label for="p-original-price" class="block text-sm font-medium text-gray-700">Original Price (₹)</label><input type="number" id="p-original-price" required min="1" class="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-red-discount focus:border-red-discount"></div>
+                            <div><label for="p-price" class="block text-sm font-medium text-gray-700">Sale Price (₹)</label><input type="number" id="p-price" required min="1" class="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-red-discount focus:border-red-discount"></div>
+                            <div><label for="p-special-price" class="block text-sm font-medium text-gray-700">Special Price (₹ Offers)</label><input type="number" id="p-special-price" required min="1" class="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-red-discount focus:border-red-discount"></div>
+                            <div><label for="p-material" class="block text-sm font-medium text-gray-700">Material</label><input type="text" id="p-material" required class="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-red-discount focus:border-red-discount" placeholder="e.g., Cotton, Denim"></div>
+                        </div>
+                        <div><label for="p-image-url" class="block text-sm font-medium text-gray-700">Image URL (Placeholder)</label><input type="text" id="p-image-url" class="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-red-discount focus:border-red-discount" value="https://placehold.co/400x400/CCCCCC/333333?text=New+Product"></div>
+                        <div><label for="p-sizes" class="block text-sm font-medium text-gray-700">Sizes (Comma se alag karein)</label><input type="text" id="p-sizes" required class="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-red-discount focus:border-red-discount" placeholder="e.g., S, M, L, XL"></div>
+                        
+                        <button type="submit" class="w-full bg-green-600 text-white py-3 rounded-lg text-lg font-semibold shadow-md hover:bg-green-700 transition duration-150 mt-6">
+                            Product Save Karein
+                        </button>
+                        <p id="admin-message" class="text-sm text-center text-green-600 pt-2 h-5"></p>
+                    </form>
+
+                    <!-- NEW: PRODUCT REMOVAL SECTION -->
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2 mt-8">Existing Products Ko Manage Karein</h3>
+                    <div id="admin-product-list" class="space-y-3">
+                        <p class="text-center text-gray-500">Loading products...</p>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+    
+    <!-- MODAL 1: Product Detail View & Size Selection -->
+    <div id="product-detail-modal" class="fixed inset-0 hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-xl shadow-2xl transform transition-all duration-300 scale-95 opacity-0 flex flex-col max-h-[95vh]" id="modal-content">
+            
+            <!-- Header (Fixed) -->
+            <div class="flex justify-between items-center p-4 border-b border-gray-200 sticky top-0 bg-white z-10">
+                <h3 class="text-xl font-bold text-gray-800" id="modal-product-title">Product Details</h3>
+                <button onclick="window.closeProductDetailModal()" class="text-gray-500 hover:text-gray-800">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Body (Scrollable Content) - Added pb-20 for bottom button clearance -->
+            <div class="p-4 overflow-y-auto flex-grow pb-20">
+                <img id="modal-product-image" 
+                     class="w-full h-auto object-cover rounded-lg mb-4 shadow-md" 
+                     src="" 
+                     alt="Product Image"
+                     onerror="this.onerror=null;this.src='https://placehold.co/400x400/FF5733/FFFFFF?text=Image+Unavailable'">
+
+                <p class="text-3xl font-extrabold text-red-discount mb-1" id="modal-product-price">₹0</p>
+                <p class="text-sm text-gray-500 line-through mb-3" id="modal-product-original-price"></p>
+                
+                <h4 class="text-lg font-semibold border-b pb-1 mb-2">Description</h4>
+                <p class="text-gray-600 mb-4 text-sm" id="modal-product-description"></p>
+
+                <div class="flex items-center justify-between bg-yellow-50 p-3 rounded-lg border border-yellow-200 mb-4">
+                    <p class="text-sm text-yellow-800 font-semibold">Special Offer Price:</p>
+                    <p class="text-xl font-bold text-red-discount">₹<span id="modal-product-special-price">0</span></p>
+                </div>
+
+                <!-- SIZE SELECTION INPUT -->
+                <h4 class="text-lg font-semibold border-b pb-1 mb-2 mt-4">Size Chunein (Select Size) <span class="text-red-discount">*</span></h4>
+                <div class="flex flex-wrap gap-2 mb-2" id="modal-size-options">
+                    <!-- Sizes will be injected here -->
+                </div>
+                <!-- Size Error Message (For better user feedback) -->
+                <p id="selected-size-error" class="text-red-600 text-xs mb-3 h-4"></p>
+
+                <div class="text-sm text-gray-600 space-y-1">
+                    <p><strong>Category:</strong> <span id="modal-product-category"></span></p>
+                    <p><strong>Material:</strong> <span id="modal-product-material"></span></p>
+                </div>
+            </div>
+            
+            <!-- Footer (Action Button - Full Width at bottom) -->
+            <div class="p-4 border-t border-gray-200 bg-white sticky bottom-0 w-full rounded-b-xl z-20 shadow-2xl">
+                <!-- NEW TEXT ADDED HERE -->
+                <p class="text-center text-xs text-gray-500 mb-1">
+                    Hold to order down
+                </p>
+                <button onclick="window.checkAndOpenOrderForm()" id="place-order-btn" class="w-full bg-red-discount text-white py-3 rounded-lg text-lg font-semibold shadow-md hover:bg-red-700 transition duration-150">
+                    Order Karein
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Customer Details / Order Form -->
+    <div id="order-form-modal" class="fixed inset-0 hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-xl shadow-2xl transform transition-all duration-300 scale-95 opacity-0 flex flex-col max-h-[95vh]" id="order-modal-content">
+            <!-- Header -->
+            <div class="flex justify-between items-center p-4 border-b border-gray-200 bg-red-discount rounded-t-xl sticky top-0 z-10">
+                <h3 class="text-xl font-bold text-white flex-grow text-center">Order Details Form</h3>
+                <button onclick="window.closeOrderFormModal()" class="text-white hover:text-gray-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <!-- Body (Form - Scrollable) -->
+            <form id="customer-order-form" class="p-4 space-y-4 overflow-y-auto flex-grow">
+                <p class="text-sm text-gray-700">Aapka Order: <strong id="order-form-product-summary"></strong>, Size: <strong id="order-form-selected-size"></strong></p>
+                
+                <!-- Name -->
+                <div>
+                    <label for="cust-name" class="block text-sm font-medium text-gray-700">Aapka Naam <span class="text-red-discount">*</span></label>
+                    <input type="text" id="cust-name" required class="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-red-discount focus:border-red-discount">
+                </div>
+                
+                <!-- Mobile Number -->
+                <div>
+                    <label for="cust-phone" class="block text-sm font-medium text-gray-700">Mobile Number (WhatsApp) <span class="text-red-discount">*</span></label>
+                    <input type="tel" id="cust-phone" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit number" class="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-red-discount focus:border-red-discount">
+                </div>
+                
+                <!-- Full Address -->
+                <div>
+                    <label for="cust-address" class="block text-sm font-medium text-gray-700">Pura Pata (Pin Code ke saath) <span class="text-red-discount">*</span></label>
+                    <textarea id="cust-address" required rows="3" class="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-red-discount focus:border-red-discount" placeholder="Makaan Number, Street, City, State, Pin Code"></textarea>
+                </div>
+
+                <!-- Payment Method -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Payment Option Chunein <span class="text-red-discount">*</span></label>
+                    <div class="flex space-x-4">
+                        <label class="inline-flex items-center">
+                            <input type="radio" name="payment-method" value="Cash on Delivery (COD)" required class="form-radio text-red-discount focus:ring-red-discount">
+                            <span class="ml-2 text-gray-700">Cash on Delivery (COD)</span>
+                        </label>
+                        <label class="inline-flex items-center">
+                            <input type="radio" name="payment-method" value="Online Payment" required class="form-radio text-red-discount focus:ring-red-discount">
+                            <span class="ml-2 text-gray-700">Online Payment</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Spacer to push button to the bottom -->
+                <div class="h-4"></div>
+            </form>
+            
+            <!-- Footer (Submit Button - Always Visible) -->
+            <div class="p-4 border-t border-gray-200 bg-white sticky bottom-0 z-10">
+                <button type="submit" form="customer-order-form" class="w-full bg-green-600 text-white py-3 rounded-lg text-lg font-semibold shadow-md hover:bg-green-700 transition duration-150">
+                    WhatsApp Par Order Confirm Karein
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Global State and Constants ---
+        const ADMIN_PASSWORD = "darpan2025";
+        const OWNER_PHONE_NUMBER = "919332307996"; 
+        const STORE_KEY = 'darpan_wears_products';
+        
+        let allProducts = [];
+        let currentSelectedProduct = null; 
+        let currentSelectedSize = null;
+
+        /** Initial Product Data to seed the app if localStorage is empty */
+        const initialProductData = [
+            // IMPORTANT: These URLs contain the 'uploaded:' prefix and should fail, triggering the robust onerror.
+            { id: 'p_tshirt_001', productId: 'SKU1001', name: 'Cotton Round Neck T-Shirt', price: 213, originalPrice: 226, specialPrice: 187, category: 'T-Shirt', material: 'Cotton', description: 'Soft, breathable, and comfortable round neck t-shirt. Everyday wear ke liye perfect. Yeh description achha khaasa lamba hai taaki scrolling ko test kiya jaa sake.', imageUrl: 'uploaded:1000012260.jpg-d44c82d5-e9c5-4cc0-8d17-d5773f912688', sizes: ['S', 'M', 'L', 'XL']},
+            { id: 'p_jeans_002', productId: 'SKU1002', name: 'Premium Blue Denim Jeans', price: 665, originalPrice: 678, specialPrice: 599, category: 'Jeans', material: 'Denim', description: 'Classic blue denim jeans. Durable material with a modern stretch fit.', imageUrl: 'uploaded:1000012262.jpg-7fa0fb64-1531-494d-9d63-ba36a6532e18', sizes: ['28', '30', '32', '34', '36']},
+            { id: 'p_shirt_003', productId: 'SKU1003', name: 'Stylish Casual Check Shirt', price: 450, originalPrice: 600, specialPrice: 400, category: 'Shirt', material: 'Cotton', description: 'Lightweight cotton checkered shirt. Full sleeves, ideal for casual occasions.', imageUrl: 'uploaded:1000012258.jpg-76bff043-53ec-43d3-a9fe-32ba59b37614', sizes: ['M', 'L', 'XL']},
+            { id: 'p_lower_004', productId: 'SKU1004', name: 'Sporty Track Pants/Lower', price: 399, originalPrice: 499, specialPrice: 350, category: 'Lower', material: 'Fleece', description: 'Comfortable fleece joggers, perfect for gym or home use. Elastic waistband.', imageUrl: 'uploaded:1000012250.jpg-b33c9466-251d-4114-b551-c2f9062dc20f', sizes: ['S', 'M', 'L']},
+        ];
+
+        // --- Utility Functions ---
+
+        /** Converts rupees to a localized string (e.g., ₹213) */
+        function formatRupees(amount) {
+            return Number(amount).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+        }
+        
+        // --- View Management and Admin Logic ---
+        const storeView = document.getElementById('store-view');
+        const adminLoginView = document.getElementById('admin-login-view');
+        const adminPanelView = document.getElementById('admin-panel-view');
+
+        function switchView(viewToShow) {
+            const allViews = [storeView, adminLoginView, adminPanelView];
+            allViews.forEach(view => view.classList.add('hidden-view'));
+            viewToShow.classList.remove('hidden-view');
+        }
+
+        window.showStore = () => {
+            switchView(storeView);
+            window.filterProducts(null, true);
+            document.getElementById('main-app-container').scrollTop = 0;
+        };
+
+        window.showAdminLogin = () => {
+            switchView(adminLoginView);
+            document.getElementById('login-message').textContent = '';
+            document.getElementById('admin-password').value = '';
+        };
+
+        window.showAdminPanel = () => {
+            switchView(adminPanelView);
+            document.getElementById('admin-message').textContent = '';
+            document.getElementById('add-product-form').reset();
+            // NEW: Render the list of existing products
+            window.renderAdminProductList();
+        };
+
+        window.adminLogin = () => {
+            const passwordInput = document.getElementById('admin-password');
+            const messageElement = document.getElementById('login-message');
+            
+            if (passwordInput.value === ADMIN_PASSWORD) {
+                localStorage.setItem('isAdminLoggedIn', 'true');
+                window.showAdminPanel();
+            } else {
+                messageElement.textContent = 'Galat Password. Kripya phir se koshish karein.';
+                setTimeout(() => messageElement.textContent = '', 3000);
+            }
+        };
+
+        window.adminLogout = () => {
+            localStorage.removeItem('isAdminLoggedIn');
+            window.showStore();
+        };
+
+        document.getElementById('add-product-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const messageElement = document.getElementById('admin-message');
+            
+            try {
+                const newProduct = {
+                    id: 'p_' + Date.now().toString(),
+                    productId: 'SKU' + Math.floor(Math.random() * 10000),
+                    name: form['p-name'].value,
+                    description: form['p-desc'].value,
+                    category: form['p-category'].value,
+                    originalPrice: parseInt(form['p-original-price'].value),
+                    price: parseInt(form['p-price'].value),
+                    specialPrice: parseInt(form['p-special-price'].value),
+                    material: form['p-material'].value,
+                    imageUrl: form['p-image-url'].value,
+                    sizes: form['p-sizes'].value.split(',').map(s => s.trim()).filter(s => s.length > 0)
+                };
+
+                if (newProduct.price > newProduct.originalPrice) {
+                     throw new Error("Sale price original price se zyada nahi ho sakta.");
+                }
+
+                allProducts.push(newProduct);
+                localStorage.setItem(STORE_KEY, JSON.stringify(allProducts));
+                
+                // NEW: Re-render admin list after adding
+                window.renderAdminProductList();
+
+                messageElement.textContent = `${newProduct.name} Safaltapoorvak Add Ho Gaya!`;
+                messageElement.classList.remove('text-red-600');
+                messageElement.classList.add('text-green-600');
+                form.reset();
+                setTimeout(() => messageElement.textContent = '', 3000);
+
+            } catch (error) {
+                console.error("Error adding product:", error);
+                messageElement.textContent = `Error: Product Add Nahi Hua. (${error.message || 'Sabhi fields check karein.'})`;
+                messageElement.classList.add('text-red-600');
+                messageElement.classList.remove('text-green-600');
+                setTimeout(() => { messageElement.textContent = ''; }, 5000);
+            }
+        });
+
+        // --- NEW: Admin Product List Rendering and Removal Logic ---
+        
+        /** Renders the list of products in the Admin Panel with a remove button */
+        window.renderAdminProductList = () => {
+            const listContainer = document.getElementById('admin-product-list');
+            if (!listContainer) return;
+            
+            if (allProducts.length === 0) {
+                listContainer.innerHTML = '<p class="text-center text-gray-500 py-4">Koi bhi product available nahi hai.</p>';
+                return;
+            }
+
+            // Products are listed from most recently added (end of array) to oldest
+            listContainer.innerHTML = allProducts.slice().reverse().map(product => `
+                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200 shadow-sm">
+                    <div class="flex-grow min-w-0 pr-4">
+                        <p class="text-sm font-semibold truncate">${product.name} <span class="text-xs text-gray-500 ml-1">(${product.productId})</span></p>
+                        <p class="text-xs text-red-discount">₹${formatRupees(product.price)} | ${product.category}</p>
+                    </div>
+                    <button id="remove-btn-${product.id}" onclick="window.removeProduct('${product.id}', event)" class="flex-shrink-0 bg-red-600 text-white text-xs font-semibold px-3 py-1 rounded-full hover:bg-red-700 transition duration-150 shadow-md">
+                        Remove
+                    </button>
+                </div>
+            `).join('');
+        };
+
+        /** Removes a product from the list, updates localStorage, and re-renders views */
+        window.removeProduct = (productId, event) => {
+            if (event) event.stopPropagation();
+
+            const button = event.currentTarget;
+            const adminMessage = document.getElementById('admin-message');
+            adminMessage.textContent = ''; // Clear previous messages
+            
+            if (button.textContent === 'Confirm Remove') {
+                // Perform removal
+                allProducts = allProducts.filter(p => p.id !== productId);
+                localStorage.setItem(STORE_KEY, JSON.stringify(allProducts));
+                
+                // Re-render both lists
+                window.renderAdminProductList();
+                window.renderProducts(allProducts); 
+
+                // Show success message briefly
+                adminMessage.textContent = 'Product safaltapoorvak delete ho gaya.';
+                adminMessage.classList.remove('text-red-600');
+                adminMessage.classList.add('text-green-600');
+                setTimeout(() => adminMessage.textContent = '', 3000);
+                
+            } else {
+                // First click: Ask for confirmation
+                button.textContent = 'Confirm Remove';
+                button.classList.remove('bg-red-600');
+                button.classList.add('bg-orange-500');
+
+                // Revert confirmation after a delay if not clicked again
+                setTimeout(() => {
+                    if (button.textContent === 'Confirm Remove') {
+                        button.textContent = 'Remove';
+                        button.classList.remove('bg-orange-500');
+                        button.classList.add('bg-red-600');
+                    }
+                }, 3000); // 3 seconds to confirm
+            }
+        };
+        
+        // --- Storefront Logic (Render/Filter) ---
+
+        /** Renders a single product card HTML */
+        function createProductCard(product) {
+            const discountPercentage = Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100);
+            const placeholderText = product.name.replace(/\s/g, '+').substring(0, 15);
+            return `
+                <div class="bg-white rounded-xl overflow-hidden shadow-lg border border-gray-100 cursor-pointer hover:shadow-xl transition duration-150 transform hover:scale-[1.01]" 
+                     onclick='window.showProductDetailModal("${product.id}")'>
+                    <div class="relative aspect-square">
+                        <img src="${product.imageUrl}"
+                             onerror="this.onerror=null;this.src='https://placehold.co/400x400/5E33FF/FFFFFF?text=${placeholderText}'"
+                             alt="${product.name}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-3">
+                        <p class="text-sm font-semibold truncate text-gray-800">${product.name}</p>
+                        <p class="text-xs text-gray-500 mt-1">${product.material} | ${product.category}</p>
+                        <div class="flex items-end mt-2">
+                            <span class="text-xl font-bold text-red-discount">₹${formatRupees(product.price)}</span>
+                            <span class="text-xs text-gray-500 line-through ml-2">₹${formatRupees(product.originalPrice)}</span>
+                            ${discountPercentage > 0 ? `<span class="text-xs text-green-600 ml-1 font-semibold">${discountPercentage}% Off</span>` : ''}
+                        </div>
+                        <p class="text-xs text-red-discount mt-1 font-semibold">
+                            ₹${formatRupees(product.specialPrice)} with Offers
+                        </p>
+                        <p class="text-xs font-semibold text-green-600 mt-1">Free Delivery</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.renderProducts = (productsToRender) => {
+            const grid = document.getElementById('product-grid');
+            if (!grid) return;
+
+            if (productsToRender.length === 0) {
+                grid.innerHTML = '<div class="col-span-2 text-center text-gray-500 pt-8 pb-4"><p>Aapke Search se koi Product nahi mila.</p></div>';
+            } else {
+                grid.innerHTML = productsToRender.map(createProductCard).join('');
+            }
+        };
+
+        window.filterProducts = (category = null) => {
+            const searchInput = document.getElementById('search-input');
+            const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
+            
+            document.querySelectorAll('#category-carousel > div').forEach(div => {
+                const catName = div.querySelector('span').textContent.trim();
+                const innerDiv = div.querySelector('div');
+                if (catName === category) {
+                    innerDiv.classList.add('border-4', 'border-red-discount');
+                } else {
+                    innerDiv.classList.remove('border-4', 'border-red-discount');
+                }
+            });
+
+            const filtered = allProducts.filter(product => {
+                const matchesSearch = product.name.toLowerCase().includes(searchTerm) || 
+                                      product.productId.toLowerCase().includes(searchTerm) ||
+                                      product.description.toLowerCase().includes(searchTerm);
+                
+                const matchesCategory = category ? product.category === category : true;
+
+                return matchesSearch && matchesCategory;
+            });
+
+            window.renderProducts(filtered);
+        };
+        
+        // --- MODAL 1: Product Detail and Size Selection ---
+        const detailModal = document.getElementById('product-detail-modal');
+        const detailModalContent = document.getElementById('modal-content');
+        
+        window.showProductDetailModal = (productId) => {
+            const product = allProducts.find(p => p.id === productId);
+            if (!product) {
+                console.error("Product not found for ID:", productId);
+                return;
+            }
+
+            currentSelectedProduct = product; 
+            
+            document.getElementById('modal-product-title').textContent = product.name;
+            document.getElementById('modal-product-image').src = product.imageUrl;
+            document.getElementById('modal-product-image').alt = product.name;
+            document.getElementById('modal-product-price').textContent = `₹${formatRupees(product.price)}`;
+            document.getElementById('modal-product-original-price').textContent = `M.R.P.: ₹${formatRupees(product.originalPrice)}`;
+            document.getElementById('modal-product-description').textContent = product.description;
+            document.getElementById('modal-product-category').textContent = product.category;
+            document.getElementById('modal-product-material').textContent = product.material;
+            document.getElementById('modal-product-special-price').textContent = formatRupees(product.specialPrice);
+            document.getElementById('selected-size-error').textContent = ''; 
+            
+            // Clear previously selected size
+            currentSelectedSize = null;
+
+            // Render Size Options
+            const sizeOptionsContainer = document.getElementById('modal-size-options');
+            sizeOptionsContainer.innerHTML = '';
+            product.sizes.forEach(size => {
+                sizeOptionsContainer.innerHTML += `
+                    <input type="radio" id="size-${size}" name="selected-size" value="${size}" class="hidden peer" required>
+                    <label for="size-${size}" class="px-4 py-2 text-sm font-semibold rounded-lg border-2 border-gray-300 text-gray-700 cursor-pointer 
+                        peer-checked:bg-red-discount peer-checked:text-white peer-checked:border-red-discount transition duration-150 hover:bg-red-50">
+                        ${size}
+                    </label>
+                `;
+            });
+            
+            // Show the modal
+            detailModal.classList.remove('hidden');
+            detailModal.classList.add('flex');
+            setTimeout(() => {
+                detailModalContent.classList.remove('scale-95', 'opacity-0');
+                detailModalContent.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        };
+
+        window.closeProductDetailModal = () => {
+            detailModalContent.classList.remove('scale-100', 'opacity-100');
+            detailModalContent.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                detailModal.classList.add('hidden');
+                detailModal.classList.remove('flex');
+            }, 300); // Wait for transition
+        };
+
+        detailModal?.addEventListener('click', (e) => {
+            if (e.target === detailModal) {
+                closeProductDetailModal();
+            }
+        });
+
+        /** Checks if a size is selected and opens the order form */
+        window.checkAndOpenOrderForm = () => {
+            const selectedSizeElement = document.querySelector('input[name="selected-size"]:checked');
+            const sizeError = document.getElementById('selected-size-error');
+
+            if (!selectedSizeElement) {
+                sizeError.textContent = "Kripya order karne se pehle Size chunein. *";
+                return; // Stop execution if no size is selected
+            }
+            
+            sizeError.textContent = ''; // Clear error on success
+            currentSelectedSize = selectedSizeElement.value; // Update state
+            
+            // 1. Close detail modal
+            window.closeProductDetailModal();
+            
+            // 2. Open order form modal
+            setTimeout(() => {
+                window.showOrderFormModal(currentSelectedProduct, currentSelectedSize);
+            }, 150); // Small delay to allow previous modal to hide
+        }
+        
+        // --- MODAL 2: Order Form and WhatsApp Logic ---
+        const orderModal = document.getElementById('order-form-modal');
+        const orderModalContent = document.getElementById('order-modal-content');
+        
+        window.showOrderFormModal = (product, selectedSize) => {
+            // Set summary in the form header
+            document.getElementById('order-form-product-summary').textContent = product.name;
+            document.getElementById('order-form-selected-size').textContent = selectedSize;
+
+            // Show order form modal
+            orderModal.classList.remove('hidden');
+            orderModal.classList.add('flex');
+            setTimeout(() => {
+                orderModalContent.classList.remove('scale-95', 'opacity-0');
+                orderModalContent.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        };
+
+        /** Close Order Form Modal and reset the form */
+        window.closeOrderFormModal = () => {
+            orderModalContent.classList.remove('scale-100', 'opacity-100');
+            orderModalContent.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                orderModal.classList.add('hidden');
+                orderModal.classList.remove('flex');
+                document.getElementById('customer-order-form').reset();
+                currentSelectedProduct = null;
+                currentSelectedSize = null;
+            }, 300);
+        };
+
+        document.getElementById('customer-order-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            if (!currentSelectedProduct) {
+                console.error("Order Error: Product ki jaankari uplabdh nahi hai.");
+                window.closeOrderFormModal();
+                return;
+            }
+
+            const form = e.target;
+            
+            // Collect customer data
+            const customerData = {
+                name: form['cust-name'].value,
+                phone: form['cust-phone'].value,
+                address: form['cust-address'].value,
+                paymentMethod: document.querySelector('input[name="payment-method"]:checked').value,
+                size: currentSelectedSize 
+            };
+            
+            // Generate WhatsApp message
+            const message = window.generateWhatsAppMessage(currentSelectedProduct, customerData);
+            
+            // Open WhatsApp link
+            const whatsappUrl = `https://wa.me/${OWNER_PHONE_NUMBER}?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+
+            // Close modal after redirection
+            window.closeOrderFormModal();
+        });
+
+        window.generateWhatsAppMessage = (product, customer) => {
+            const formattedPrice = `₹${formatRupees(product.price)}`;
+            
+            let message = `*NEW ORDER ALERT (Darpan Wears)*\n\n`;
+            message += `*PRODUCT DETAILS:*\n`;
+            message += `Product ID: ${product.productId}\n`;
+            message += `Name: ${product.name}\n`;
+            message += `Category: ${product.category}\n`;
+            message += `*Price: ${formattedPrice}* (Final)\n`;
+            message += `*Size Selected: ${customer.size}*\n\n`;
+            
+            message += `*CUSTOMER DETAILS:*\n`;
+            message += `Customer Name: ${customer.name}\n`;
+            message += `Mobile (WhatsApp): ${customer.phone}\n`;
+            message += `*Payment Method: ${customer.paymentMethod}*\n\n`;
+            
+            message += `*SHIPPING ADDRESS:*\n`;
+            message += `${customer.address}\n\n`;
+            
+            message += `Dhanwad. Jaldi confirm karein!`;
+            
+            return message;
+        };
+
+        // --- Initialization ---
+
+        function loadProductsAndInitialize() {
+            try {
+                const storedProducts = localStorage.getItem(STORE_KEY);
+                if (storedProducts) {
+                    allProducts = JSON.parse(storedProducts);
+                } else {
+                    allProducts = initialProductData;
+                    localStorage.setItem(STORE_KEY, JSON.stringify(initialProductData));
+                }
+            } catch (error) {
+                console.error("Error accessing localStorage:", error);
+                allProducts = initialProductData; 
+            }
+            
+            // Check admin status on load and show appropriate view
+            if (localStorage.getItem('isAdminLoggedIn') === 'true') {
+                window.showAdminPanel();
+            } else {
+                window.showStore();
+            }
+        }
+
+        window.onload = loadProductsAndInitialize;
+
+    </script>
+</body>
+</html>
